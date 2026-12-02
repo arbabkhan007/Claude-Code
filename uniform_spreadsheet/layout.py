@@ -243,7 +243,14 @@ def dynamic_name(sheet: str, letter: str, first: int, last: int,
                  count_text: bool = True) -> str:
     """OFFSET based defined name that grows with the populated rows."""
     rng = f"{quote_sheet(sheet)}!${letter}${first}:${letter}${last}"
-    counter = f'COUNTIF({rng},"?*")' if count_text else f"COUNTA({rng})"
+    # COUNTIF(rng,"?*") only counts TEXT, so a list of sizes typed as
+    # numbers (26, 28, ...) counted as zero and the drop-down stopped at
+    # the first row. LEN counts numbers and text alike, and a formula
+    # that returns "" still counts as empty.
+    if count_text:
+        counter = f"SUMPRODUCT(--(LEN({rng})>0))"
+    else:
+        counter = f"COUNTA({rng})"
     return (f"=OFFSET({quote_sheet(sheet)}!${letter}${first},0,0,"
             f"MAX(1,{counter}),1)")
 

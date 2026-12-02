@@ -49,7 +49,7 @@ ERROR_TEXT = re.compile(r"#(REF!|VALUE!|NAME\?|DIV/0!|NUM!|NULL!|N/A)")
 DYNAMIC_NAME = re.compile(
     r"^OFFSET\((?P<sheet>'[^']+'|[A-Za-z0-9_.]+)!"
     r"\$(?P<col>[A-Z]+)\$(?P<row>\d+),0,0,"
-    r"MAX\(1,COUNTIF\([^,]+,\"\?\*\"\)\),1\)$")
+    r"MAX\(1,(?:COUNTIF\([^,]+,\"\?\*\"\)|SUMPRODUCT\(--\(LEN\([^)]+\)>0\)\))\),1\)$")
 
 
 def flatten_dynamic_names(src: str, dst: str) -> int:
