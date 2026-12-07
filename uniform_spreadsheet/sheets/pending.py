@@ -19,7 +19,7 @@ from ..writer import SheetWriter
 
 NAME = "Pending Payments"
 LAST_COL = 9
-CHASE_ROWS = MAX_ROWS_SHOWN + 10
+CHASE_ROWS = 99                  # reminder list shows up to 99 families
 CREDIT_ROWS = 6
 
 
