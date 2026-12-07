@@ -23,6 +23,16 @@ LAST_COL = 11
 TREND_DAYS = 10
 LIST_ROWS = 9
 
+#: Number, amount and date input columns. Text typed or pasted into one of
+#: these is counted on the Dashboard, because the workbook cannot add it up.
+TEXT_CHECK_NAMES = [
+    "SaleDate", "SaleQty", "SaleReceived",
+    "PayDate", "PayAmount",
+    "DepDate", "DepCash", "DepOnline",
+    "RecDate", "RecOrdered", "RecIn", "RecOut", "RecUnitCost",
+    "PriceSale", "PriceCost", "StockOpening",
+]
+
 
 def build(book, fmts, cfg: Config, reg: Registry) -> SheetWriter:
     s = SheetWriter(book, fmts, cfg, reg, NAME, tab_color=Palette.deep)
@@ -405,7 +415,15 @@ def build(book, fmts, cfg: Config, reg: Registry) -> SheetWriter:
                   f'COUNTIF({alert},"Confirm -*")', fmts.calc("int"))
         s.formula(line, 5, f'=COUNTIF({alert},"Duplicate -*")',
                   fmts.calc("int"))
-    last = head + len(registers)
+    # Text typed or pasted into a number or date cell. The workbook cannot
+    # add it up, so it counts as zero (or "Not a date") until retyped.
+    line = head + 1 + len(registers)
+    s.write(line, 0, "Typed as text", fmts.chrome("label"))
+    s.formula(line, 4,
+              "=" + "+".join(f"COUNTA({name})-COUNT({name})"
+                             for name in TEXT_CHECK_NAMES),
+              fmts.calc("int"))
+    last = line
     s.cf(f"B{head + 2}:F{last + 1}",
          {"type": "cell", "criteria": ">", "value": 0,
           "fmt": "warn"})
@@ -417,7 +435,10 @@ def build(book, fmts, cfg: Config, reg: Registry) -> SheetWriter:
         row,
         "Every count here is a filter away: open the tab named in "
         "the first column, filter its 'What needs doing' column on "
-        "the same word, and you are looking at exactly these rows.",
+        "the same word, and you are looking at exactly these rows. "
+        "'Typed as text' counts words typed or pasted into a number or "
+        "date column - retype those cells as numbers or dates, or the "
+        "sale, payment or stock row they belong to is not counted.",
         LAST_COL, height=28)
 
     s.finish(freeze_row=4, gridlines=False, fit_width=True)

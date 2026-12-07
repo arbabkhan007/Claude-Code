@@ -240,19 +240,26 @@ def lookup(value: str, table_range: str, index_range: str,
 
 
 def dynamic_name(sheet: str, letter: str, first: int, last: int,
-                 count_text: bool = True) -> str:
-    """OFFSET based defined name that grows with the populated rows."""
-    rng = f"{quote_sheet(sheet)}!${letter}${first}:${letter}${last}"
-    # COUNTIF(rng,"?*") only counts TEXT, so a list of sizes typed as
-    # numbers (26, 28, ...) counted as zero and the drop-down stopped at
-    # the first row. LEN counts numbers and text alike, and a formula
-    # that returns "" still counts as empty.
-    if count_text:
-        counter = f"SUMPRODUCT(--(LEN({rng})>0))"
-    else:
-        counter = f"COUNTA({rng})"
-    return (f"=OFFSET({quote_sheet(sheet)}!${letter}${first},0,0,"
-            f"MAX(1,{counter}),1)")
+                 anchor: Optional[str] = None) -> str:
+    """OFFSET based defined name that grows with the populated rows.
+
+    Every name on a register is sized from the SAME anchor column (its first
+    column, which is populated exactly when the row is in use), so all the
+    names a single formula combines have the same length.  Excel answers
+    #VALUE! when SUMIFS / COUNTIFS / SUMPRODUCT get ranges of different
+    sizes, and sizing each name from its own column breaks that whenever the
+    columns fill differently (a zero-mirror column is never blank, a typed
+    column is).
+
+    The size is the last populated row of the anchor, not a count, so a gap
+    in the register cannot shrink the range below a row that is in use.
+    """
+    anchor = anchor or letter
+    q = quote_sheet(sheet)
+    arng = f"{q}!${anchor}${first}:${anchor}${last}"
+    size = (f"MAX(1,SUMPRODUCT(MAX((LEN({arng})>0)*ROW({arng})))"
+            f"-{first}+1)")
+    return f"=OFFSET({q}!${letter}${first},0,0,{size},1)"
 
 
 def join_nonblank(parts: Sequence[str]) -> str:

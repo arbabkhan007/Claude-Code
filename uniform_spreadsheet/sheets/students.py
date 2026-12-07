@@ -228,14 +228,14 @@ def build(book, fmts, cfg: Config, reg: Registry) -> SheetWriter:
           "=SUM(SaleFilterMatch)", "int",
           note=f"Showing the first {FILTER_ROWS}")
     s.kpi(row, 2, "Sets",
-          "=SUMPRODUCT(SaleFilterMatch*SaleQty)", "int")
+          "=SUMPRODUCT(SaleFilterMatch,SaleQty)", "int")
     s.kpi(row, 4, "Charged",
-          "=ROUND(SUMPRODUCT(SaleFilterMatch*SaleValue),2)", "money")
+          "=ROUND(SUMPRODUCT(SaleFilterMatch,SaleValue),2)", "money")
     s.kpi(row, 6, "Received",
-          "=ROUND(SUMPRODUCT(SaleFilterMatch*SalePaidTotal),2)",
+          "=ROUND(SUMPRODUCT(SaleFilterMatch,SalePaidTotal),2)",
           "money")
     row = s.kpi(row, 8, "Still owed",
-                "=ROUND(SUMPRODUCT(SaleFilterMatch*SaleOwed),2)",
+                "=ROUND(SUMPRODUCT(SaleFilterMatch,SaleOwed),2)",
                 "money")
     row += 1
 

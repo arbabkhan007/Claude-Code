@@ -162,7 +162,6 @@ CROSS_SHEET_NAMES: Dict[str, Tuple[str, str]] = {
     "StockStatus":      ("Inventory", "status"),
     "StockCost":        ("Inventory", "cost_price"),
     "StockValue":       ("Inventory", "stock_value"),
-    "StockSold30":      ("Inventory", "sold_30"),
     "StockWeeksCover":  ("Inventory", "weeks_cover"),
     "StockReorderQty":  ("Inventory", "reorder_qty"),
     "StockOnOrder":     ("Inventory", "on_order"),
@@ -213,7 +212,9 @@ def define_cross_sheet_names(book, reg: Registry) -> None:
         book.define_name(
             name,
             dynamic_name(sheet, spec.letter(key), spec.first_data_row,
-                         spec.last_data_row))
+                         spec.last_data_row,
+                         anchor=spec.columns[0] and spec.letter(
+                             spec.columns[0].key)))
     if missing:
         raise KeyError("defined names point at nothing: "
                        + "; ".join(missing))

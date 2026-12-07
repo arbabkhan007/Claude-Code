@@ -179,6 +179,14 @@ def build(book, fmts, cfg: Config, reg: Registry) -> SheetWriter:
                 "=ROUND(SUM(SaleOwed),2)", ""],
                styles=["text", "text", "total_label", "text", "text",
                        "int", "text", "text", "money", "text"])
+    s.merge(last + 2, 0, LAST_COL,
+            '=IF(SUM(SaleChase)>' + str(CHASE_ROWS) + ','
+            '"Only the first ' + str(CHASE_ROWS) + ' of "&SUM(SaleChase)&'
+            '" families past the chase setting are shown here. '
+            'The Sales Entry tab has every open balance.",'
+            '"All "&SUM(SaleChase)&" families past the chase setting '
+            'are on this list.")',
+            fmts.chrome("note"))
     row = last + 3
 
     s.merge(row, 0, LAST_COL,

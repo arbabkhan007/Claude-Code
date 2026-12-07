@@ -202,8 +202,8 @@ SIZES: List[int] = [size for size, *_rest in SIZE_TABLE]
 ITEM_NAME = "Sports uniform set (shirt + trouser)"
 
 SIZE_FITS: Dict[int, str] = {
-    26: "Nursery to Class 1",
-    28: "Class 1 to 2",
+    26: "Class 2 (smallest fit)",
+    28: "Class 2 to 3",
     30: "Class 2 to 3",
     32: "Class 3 to 5",
     34: "Class 5 to 6",
@@ -219,7 +219,7 @@ SIZE_FITS: Dict[int, str] = {
 # ---------------------------------------------------------------------------
 
 CLASSES: List[str] = [
-    "Nursery", "KG", "Class 1", "Class 2", "Class 3", "Class 4",
+    "Class 2", "Class 3", "Class 4",
     "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10",
     "Staff",
 ]
@@ -364,7 +364,7 @@ class Config:
     # ---- collection and deposits ---------------------------------------
     cash_limit_in_hand: float = 50000.0  # cash the counter may hold
     deposit_within_days: int = 2         # how soon takings must go in
-    chase_pending_days: int = 7          # when a balance needs chasing
+    chase_pending_days: int = 1          # when a balance needs chasing
     statement_days: int = 30             # the window a statement covers
 
     # ---- targets --------------------------------------------------------
@@ -440,9 +440,15 @@ class Config:
         return ID_PREFIXES[key][1]
 
     def row_count(self, module: str) -> int:
-        """Rows for a register, scaled if --rows was given."""
+        """Rows for a register, scaled if --rows was given.
+
+        Only the transaction registers scale. The price list and the stock
+        list are bounded by the size table, not by the number of sales, so
+        they keep their full capacity; scaling them below the number of
+        sizes would silently drop sizes from the workbook.
+        """
         base = DEFAULT_ROWS.get(module, 200)
-        if not self.rows_override:
+        if not self.rows_override or module in UNSCALED_REGISTERS:
             return base
         anchor = DEFAULT_ROWS[SCALE_KEY]
         scaled = int(round(base * self.rows_override / anchor))
@@ -491,6 +497,9 @@ DEFAULT_ROWS: Dict[str, int] = {
     "inventory": 20,
     "receipts": 200,
 }
+
+#: registers that never scale with --rows (bounded by the size table)
+UNSCALED_REGISTERS = frozenset({"prices", "inventory"})
 
 #: the register --rows is expressed in terms of
 SCALE_KEY = "sales"

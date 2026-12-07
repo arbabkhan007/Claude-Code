@@ -48,7 +48,7 @@ def build(book, fmts, cfg: Config, reg: Registry) -> SheetWriter:
         "phone number in. They print at the top of every receipt "
         "and every report.",
         "2.  Settings & Lists - check the class names and sections "
-        "against your own. 'Class 1' to 'Class 10' and sections A "
+        "against your own. 'Class 2' to 'Class 10' and sections A "
         "to E are a starting point, not a rule.",
         "3.  Price List - type the sale price for every size you "
         "sell. This is the only place in the workbook a price is "

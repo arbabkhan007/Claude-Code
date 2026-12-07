@@ -48,7 +48,8 @@ def month_col(date_key: str, key: str = "month", header: str = "Month",
     """`yyyy-mm` text column - the key every monthly roll-up groups on."""
     return Col(key, header, width, "text",
                formula=(f'=IF({{{date_key}}}{{r}}="","",'
-                        f'TEXT({{{date_key}}}{{r}},"yyyy-mm"))'),
+                        f'IF(ISNUMBER({{{date_key}}}{{r}}),'
+                        f'TEXT({{{date_key}}}{{r}},"yyyy-mm"),"Not a date"))'),
                hidden=hidden,
                note="Automatic. Every monthly report groups on this.")
 
@@ -57,7 +58,8 @@ def year_col(date_key: str, key: str = "year", header: str = "Year",
              width: float = 8) -> Col:
     return Col(key, header, width, "int",
                formula=(f'=IF({{{date_key}}}{{r}}="","",'
-                        f'YEAR({{{date_key}}}{{r}}))'),
+                        f'IF(ISNUMBER({{{date_key}}}{{r}}),'
+                        f'YEAR({{{date_key}}}{{r}}),"Not a date"))'),
                hidden=True)
 
 
@@ -65,7 +67,8 @@ def weekday_col(date_key: str, key: str = "weekday", header: str = "Day",
                 width: float = 8, hidden: bool = False) -> Col:
     return Col(key, header, width, "text",
                formula=(f'=IF({{{date_key}}}{{r}}="","",'
-                        f'TEXT({{{date_key}}}{{r}},"ddd"))'),
+                        f'IF(ISNUMBER({{{date_key}}}{{r}}),'
+                        f'TEXT({{{date_key}}}{{r}},"ddd"),"Not a date"))'),
                hidden=hidden)
 
 
@@ -74,7 +77,9 @@ def week_start_col(date_key: str, key: str = "week_start",
     """The Monday of that week - a far safer grouping key than WEEKNUM."""
     return Col(key, header, width, "date",
                formula=(f'=IF({{{date_key}}}{{r}}="","",'
-                        f'{{{date_key}}}{{r}}-WEEKDAY({{{date_key}}}{{r}},3))'),
+                        f'IF(ISNUMBER({{{date_key}}}{{r}}),'
+                        f'{{{date_key}}}{{r}}-WEEKDAY({{{date_key}}}{{r}},3),'
+                        f'"Not a date"))'),
                hidden=True,
                note="The Monday of that week. Weekly totals group on it.")
 

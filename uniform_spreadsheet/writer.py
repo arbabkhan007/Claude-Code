@@ -15,6 +15,7 @@ import datetime as _dt
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .config import Config, Palette
+from .formula_guard import GuardedSheet
 from .formats import CALC, FormatBook, INPUT, PLAIN
 from .layout import (NAV_ROW, SUBTITLE_ROW, TITLE_ROW, Registry,
                      SheetSpec, col_letter, quote_sheet)
@@ -70,7 +71,7 @@ class SheetWriter:
         self.cfg = cfg
         self.reg = reg
         self.name = name
-        self.ws = book.add_worksheet(name)
+        self.ws = GuardedSheet(book.add_worksheet(name))
         self._protected = False
         if tab_color:
             self.ws.set_tab_color(tab_color)

@@ -290,13 +290,13 @@ def spec(cfg: Config) -> SheetSpec:
                      "sale is. 0 means it is not on the chosen day."),
             Col("days_rank", "Chase rank", 9, "int",
                 formula=zero("date",
-                             'IF({owed}{r}<=0,0,'
+                             'IF({chase}{r}=0,0,'
                              'COUNTIFS({days_open_first}:'
                              '{days_open_last},">"&{days_open}{r},'
-                             '{owed_first}:{owed_last},">0")+'
+                             '{chase_first}:{chase_last},1)+'
                              'COUNTIFS({days_open_first}:'
                              '{days_open}{r},{days_open}{r},'
-                             '{owed_first}:{owed}{r},">0"))'),
+                             '{chase_first}:{chase}{r},1))'),
                 hidden=True,
                 note="1 = the oldest balance still owing. The "
                      "pending payment report reads this."),

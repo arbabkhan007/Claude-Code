@@ -83,9 +83,6 @@ LAST_NAMES = [
 ]
 
 CLASS_SPREAD: List[Tuple[str, List[str], List[int]]] = [
-    ("Nursery", ["A", "B"], [26, 26, 28]),
-    ("KG", ["A", "B"], [26, 28, 28]),
-    ("Class 1", ["A", "B", "C"], [28, 28, 30]),
     ("Class 2", ["A", "B"], [28, 30, 30]),
     ("Class 3", ["A", "B", "C"], [30, 32, 32]),
     ("Class 4", ["A", "B"], [32, 32, 34]),
@@ -471,6 +468,31 @@ def _receipts(cfg: Config, sales: Rows, rng: _random.Random) -> Rows:
         short["ordered_qty"] = short["in_qty"] + 8
         short["remarks"] = ("Eight short against the order - supplier "
                             "says they follow next week")
+
+    # ---- size 42 runs down to exactly zero -----------------------
+    # The worked example needs the out-of-stock size empty while its
+    # order is still outstanding. Whatever the sales did not take is
+    # written off as damaged, so no sale has to change.
+    opening_out = next(o for s, _p, _c, o in SIZE_TABLE if s == out_size)
+    leftover = opening_out - sold.get(out_size, 0)
+    if leftover > 0:
+        last_sale = max((r["date"] for r in sales if r["size"] == out_size),
+                        default=None)
+        rows.append({
+            "date": last_sale or _day(cfg, -3),
+            "move_type": "Damaged - written off",
+            "size": out_size,
+            "supplier": "",
+            "po_ref": "",
+            "ordered_qty": 0,
+            "in_qty": 0,
+            "out_qty": leftover,
+            "unit_cost": 0,
+            "received_by": "Store keeper",
+            "reason": "Damaged in storage",
+            "remarks": (f"{leftover} sets found torn in the store room "
+                        "at the stock count"),
+        })
 
     # ---- damaged stock, and a counted correction -------------------
     rows.append({
