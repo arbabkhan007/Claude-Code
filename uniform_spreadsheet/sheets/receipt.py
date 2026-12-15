@@ -118,7 +118,7 @@ def build(book, fmts, cfg: Config, reg: Registry) -> SheetWriter:
     s.formula(head + 1, 0, '=IF(PrintSale="","",ItemName)',
               fmts.calc("text"))
     s.formula(head + 1, 1, _num("size"), fmts.calc("int"))
-    s.formula(head + 1, 2, _num("quantity"), fmts.calc("int"))
+    s.formula(head + 1, 2, _num("sets"), fmts.calc("int"))
     s.formula(head + 1, 3, _num("unit_price"), fmts.calc("money"))
     s.formula(head + 1, 4, _num("sale_value"), fmts.calc("money"))
     for extra in range(2, 4):

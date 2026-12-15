@@ -94,7 +94,8 @@ def spec(cfg: Config) -> SheetSpec:
                                 "How many sets of this size.",
                                 decimal=False),
                 note="Usually 1. Two sets for one child is one row "
-                     "with 2 here, which keeps the stock right."),
+                     "with 2 here, which keeps the stock right. Left "
+                     "blank, it counts as 1 set."),
             Col("channel", "Sold at", 16, "text",
                 validate=pick("ChannelList",
                               "Where the sale happened."),
@@ -231,6 +232,18 @@ def spec(cfg: Config) -> SheetSpec:
                              'IF(AND({owed}{r}>0,'
                              '{days_open}{r}>=ChaseAfterDays),1,0)'),
                 hidden=True),
+            # Sets counted. The sale value already treats a blank,
+            # zero or typed quantity as one set (MAX(1,qty)); this
+            # column does the same, so the set counts, the stock and
+            # the money always agree.
+            Col("sets", "Sets counted", 9, "int",
+                formula=zero("date",
+                             'IF(ISNUMBER({quantity}{r}),'
+                             'MAX(1,{quantity}{r}),1)'),
+                hidden=True,
+                note="The sets this row counts for. A blank, zero or "
+                     "typed quantity counts as one set, the same as "
+                     "the sale value does."),
 
             # ---- keys the reports group on ------------------------
             date_num_col("date", "date_num"),

@@ -616,7 +616,7 @@ def online_from_sales(key_col: str, key_cell: str) -> str:
 
 def sold_units(key_col: str, key_cell: str) -> str:
     """Uniforms sold, counted in units rather than in rows."""
-    return sum_by("Sales Entry", "quantity", key_col, key_cell)
+    return sum_by("Sales Entry", "sets", key_col, key_cell)
 
 
 def stock_received(size_cell: str) -> str:

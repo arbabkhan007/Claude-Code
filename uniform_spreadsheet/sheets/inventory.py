@@ -149,7 +149,7 @@ def spec(cfg: Config) -> SheetSpec:
             # ---- how fast it moves --------------------------------
             Col("sold_30", "Sold last 30 days", 15, "int",
                 formula=zero("size",
-                             'SUMIFS([[Sales Entry.quantity]],'
+                             'SUMIFS([[Sales Entry.sets]],'
                              '[[Sales Entry.size]],{size}{r},'
                              '[[Sales Entry.date_num]],">="&'
                              '(TodayDate-30))'),

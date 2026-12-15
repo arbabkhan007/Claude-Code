@@ -26,7 +26,7 @@ LIST_ROWS = 9
 #: Number, amount and date input columns. Text typed or pasted into one of
 #: these is counted on the Dashboard, because the workbook cannot add it up.
 TEXT_CHECK_NAMES = [
-    "SaleDate", "SaleQty", "SaleReceived",
+    "SaleDate", "SaleQtyTyped", "SaleReceived",
     "PayDate", "PayAmount",
     "DepDate", "DepCash", "DepOnline",
     "RecDate", "RecOrdered", "RecIn", "RecOut", "RecUnitCost",
